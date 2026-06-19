@@ -1,0 +1,83 @@
+[
+ {
+  "id": "case01",
+  "doc": "bfh_chapter_4",
+  "page": "page0018",
+  "ds": "faa",
+  "question": "사전(dict)에 없는 단어 처리/탐지 여부",
+  "img": "pages/case01.png",
+  "ovgt": "pages_overlay/case01.png"
+ },
+ {
+  "id": "case02",
+  "doc": "bfh_chapter_8",
+  "page": "page0004",
+  "ds": "faa",
+  "question": "배경 위 작은 글자 — 노이즈인가 탐지대상인가",
+  "img": "pages/case02.png",
+  "ovgt": "pages_overlay/case02.png"
+ },
+ {
+  "id": "case03",
+  "doc": "236492c23d72635f7378ff4eac1e20ca",
+  "page": "page0032",
+  "ds": "huimang",
+  "question": "폰트 다양성 혼재. '66만 5000명' 탐지/인식 여부",
+  "img": "pages/case03.png",
+  "ovgt": "pages_overlay/case03.png"
+ },
+ {
+  "id": "case04",
+  "doc": "3119d8a1dcfc891693d92d4e831872a0",
+  "page": "page0021",
+  "ds": "huimang",
+  "question": "화살표/플러스 기호를 텍스트로 인지하는가",
+  "img": "pages/case04.png",
+  "ovgt": "pages_overlay/case04.png"
+ },
+ {
+  "id": "case05",
+  "doc": "589625d6de9eb847113d55033f7ead09",
+  "page": "page0000",
+  "ds": "huimang",
+  "question": "빽빽한 작은 글씨 인식 여부",
+  "img": "pages/case05.png",
+  "ovgt": "pages_overlay/case05.png"
+ },
+ {
+  "id": "case06",
+  "doc": "[최종보고서] 무기체계 특성을 고려한 디지털 트윈 적용 방안_다옴컨설팅_한밭대학교_기품원_인쇄본",
+  "page": "page0228",
+  "ds": "prism",
+  "question": "다양한 배경·표 형식 인식. 점선을 글자로 인식하는가 (점선은 GT 아님)",
+  "img": "pages/case06.png",
+  "ovgt": "pages_overlay/case06.png"
+ },
+ {
+  "id": "case07",
+  "doc": "해외 외교독립운동 관련 조사 및 연구",
+  "page": "page0397",
+  "ds": "prism",
+  "question": "한자 다수. 한/영/중/숫자 혼재 인식",
+  "img": "pages/case07.png",
+  "ovgt": "pages_overlay/case07.png"
+ },
+ {
+  "id": "case08",
+  "doc": "전세시장 분석 및 피해사례 표본연구_최종",
+  "page": "page0030",
+  "ds": "prism",
+  "question": "표의 점선이 점/글자로 오인식되는가 (오인식 안 되는 것이 바람직)",
+  "img": "pages/case08.png",
+  "ovgt": "pages_overlay/case08.png"
+ },
+ {
+  "id": "case09",
+  "doc": "058eeabd94f3f062a501000a40f64374",
+  "page": "page0049",
+  "ds": "pub",
+  "question": "매우 작은 글자(좌측 상단) 인식 능력",
+  "img": "pages/case09.png",
+  "ovgt": "pages_overlay/case09.png"
+ }
+]

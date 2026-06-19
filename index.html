@@ -1,0 +1,106 @@
+<!doctype html><html lang=ko><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>OCR 엔진 비교 — 케이스 스터디</title>
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--card:#fafafafa;--accent:#0071e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro KR","Pretendard","Apple SD Gothic Neo",Segoe UI,Roboto,sans-serif;
+ -webkit-font-smoothing:antialiased;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+h1{font-size:40px;font-weight:600;letter-spacing:-.02em;margin:0 0 10px}
+.sub{color:var(--mut);font-size:16px;margin:0}
+.engchips{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:980px;padding:5px 13px}
+.case{padding:48px 0;border-bottom:1px solid var(--line)}
+.cnum{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.04em}
+.ctitle{font-size:13px;color:var(--mut);margin-top:2px}
+.q{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:6px 0 22px;max-width:840px}
+.tg{font-size:14px;font-weight:500;color:var(--accent);background:none;border:1px solid var(--line);
+ border-radius:980px;padding:8px 16px;cursor:pointer;margin-bottom:16px}
+.tg:hover{background:#f5f5f7}
+.comp{margin-bottom:24px}
+.comp img{max-width:100%;border:1px solid var(--line);border-radius:12px;cursor:zoom-in}
+.orig{margin-bottom:18px}
+.orig img{max-width:420px;width:100%;border:1px solid var(--line);border-radius:12px;cursor:zoom-in}
+.orig .cap{font-size:12px;color:var(--mut);margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.eng{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.eh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-bottom:1px solid var(--line)}
+.en{font-size:14px;font-weight:600}
+.em{font-size:12px;color:var(--mut)}
+.obs{background:#f5f5f7;border-radius:12px;padding:14px 18px;margin-bottom:22px;font-size:14.5px;max-width:860px}
+.obs .s{font-weight:600}
+.obs .n{color:var(--mut);font-size:13px;margin-top:7px}
+.note{font-size:12px;color:#3a3a3c;padding:9px 14px;border-top:1px solid var(--line);background:#fbfbfd}
+.eng img{width:100%;display:block;background:#fff;cursor:zoom-in}
+.txt{font-size:12.5px;color:#3a3a3c;padding:11px 14px;max-height:200px;overflow:auto;
+ font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-all;border-top:1px solid var(--line)}
+footer{padding:40px 0 80px;color:var(--mut);font-size:13px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:50;overflow:hidden}
+#lbi{position:absolute;left:0;top:0;transform-origin:0 0;cursor:grab;will-change:transform;user-select:none}
+#lbhint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);color:#bbb;font-size:12px;z-index:51;pointer-events:none}
+</style>
+<div class=wrap>
+<header>
+ <h1>OCR 엔진 비교 — 케이스 스터디</h1>
+ <p class=sub>검출/인식 난이도가 높은 문서 페이지에 대해 엔진별 결과를 비교한다.</p>
+ <div class=engchips id=chips></div>
+</header>
+<div id=body></div>
+<footer id=foot></footer>
+</div>
+<div id=lb><img id=lbi draggable=false><div id=lbhint>스크롤=확대/축소 · 드래그=이동 · 빈 곳 클릭 / ESC=닫기</div></div>
+<script>
+Promise.all([fetch('results.json').then(r=>r.json()),
+ fetch('comments.json').then(r=>r.json()).catch(()=>({}))]).then(([d,C])=>{
+ const esc=s=>(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ document.getElementById('chips').innerHTML=d.engines.map(e=>`<span class=chip>${d.labels[e]}</span>`).join('');
+ let h='';
+ d.pages.forEach((p,i)=>{
+   const cm=C[p.id]||{};
+   h+=`<section class=case><div class=cnum>CASE ${String(i+1).padStart(2,'0')}</div>`;
+   h+=`<div class=ctitle>${esc(p.ds)} · ${esc(p.doc)} · ${esc(p.page)}</div>`;
+   h+=`<div class=q>${esc(p.question)}</div>`;
+   if(cm.summary) h+=`<div class=obs><span class=s>관찰 — </span>${esc(cm.summary)}`+
+     (cm.note?`<div class=n>${esc(cm.note)}</div>`:'')+`</div>`;
+   h+=`<div class=orig><img loading=lazy src="${p.ovgt}" onclick="z(this.src)"><div class=cap>원본 + GT 오버레이</div></div>`;
+   h+=`<button class=tg onclick="tog('${p.id}')">4개 엔진 검출 오버레이 비교 ▾</button>`;
+   h+=`<div class=comp id="comp_${p.id}" style="display:none"><img loading=lazy src="composite/${p.id}.png" onclick="z(this.src)"></div>`;
+   h+=`<div class=grid>`;
+   for(const e of d.engines){
+     const r=(d.results[e]||{})[p.id];
+     if(!r){h+=`<div class=eng><div class=eh><span class=en>${d.labels[e]}</span></div><div class=txt>—</div></div>`;continue;}
+     const txt=r.texts.map(x=>x.t).join(' ');
+     h+=`<div class=eng><div class=eh><span class=en>${d.labels[e]}</span><span class=em>${r.n} boxes · ${r.ms}ms</span></div>`+
+        `<img loading=lazy src="${r.overlay}" onclick="z(this.src)">`+
+        `<div class=txt>${esc(txt)||'(인식 결과 없음)'}</div>`+
+        ((cm.engines&&cm.engines[e])?`<div class=note>${esc(cm.engines[e])}</div>`:'')+`</div>`;
+   }
+   h+=`</div></section>`;
+ });
+ document.getElementById('body').innerHTML=h;
+ document.getElementById('foot').innerHTML=
+  '엔진: Ours(자체 학습, ONNX) · AIR 1.0 · PP-OCRv5 official · EasyOCR(ko+en). '+
+  'Tesseract는 실행 환경에 시스템 바이너리 설치가 불가하여 제외. 오버레이의 박스는 각 엔진의 검출 영역, 하단 텍스트는 인식 결과.';
+});
+const lb=document.getElementById('lb'), lbi=document.getElementById('lbi');
+let sc=1,tx=0,ty=0,drag=false,dx=0,dy=0;
+function apply(){lbi.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;}
+function fit(){const iw=lbi.naturalWidth,ih=lbi.naturalHeight;
+ sc=Math.min(window.innerWidth*0.96/iw,window.innerHeight*0.96/ih,1)||1;
+ tx=(window.innerWidth-iw*sc)/2; ty=(window.innerHeight-ih*sc)/2; apply();}
+function z(s){lb.style.display='block'; lbi.onload=fit; lbi.src=s; if(lbi.complete)fit();}
+function close(){lb.style.display='none';}
+lb.addEventListener('wheel',e=>{e.preventDefault();
+ const f=e.deltaY<0?1.15:1/1.15; const mx=e.clientX,my=e.clientY;
+ tx=mx-(mx-tx)*f; ty=my-(my-ty)*f; sc*=f; apply();},{passive:false});
+lbi.addEventListener('mousedown',e=>{drag=true;dx=e.clientX-tx;dy=e.clientY-ty;lbi.style.cursor='grabbing';e.preventDefault();});
+window.addEventListener('mousemove',e=>{if(drag){tx=e.clientX-dx;ty=e.clientY-dy;apply();}});
+window.addEventListener('mouseup',()=>{drag=false;lbi.style.cursor='grab';});
+lb.addEventListener('click',e=>{if(e.target===lb)close();});
+window.addEventListener('keydown',e=>{if(e.key=='Escape')close();});
+function tog(id){const c=document.getElementById('comp_'+id);c.style.display=c.style.display=='none'?'block':'none';}
+</script>
+</html>
